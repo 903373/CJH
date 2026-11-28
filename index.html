@@ -3,153 +3,197 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Ensayos CJH 2027</title>
+<meta name="apple-mobile-web-app-title" content="Ensayos">
+<title>Control de Ensayos · CJH 2027</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --morado:#111111; --morado-2:#333333; --dorado:#9e9e9e; --fondo:#f4f4f4;
-    --texto:#111111; --suave:#6b6b6b; --tarjeta:#fff; --ok:#1e8e4e; --dup:#d48a00; --err:#c0392b;
-    --radio:18px;
+    --negro:#000; --tinta:#1a1a1a; --oro:#c9a227; --oro-osc:#8f6f12; --suave:#6b6862;
+    --fondo:#f4f2ec; --linea:#e7e2d6; --tarjeta:#fff;
+    --ok:#1e8e4e; --dup:#d48a00; --err:#b4462f;
+    --radio:18px; --sombra:0 2px 12px rgba(0,0,0,.06);
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--fondo);color:var(--texto);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{background:var(--morado);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;
-    display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--dorado)}
-  header h1{font-size:18px;margin:0;flex:1;letter-spacing:.3px}
-  header small{display:block;font-weight:400;opacity:.8;font-size:12px}
-  .pill{font-size:12px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.15);white-space:nowrap}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--fondo);color:var(--tinta);font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .serif{font-family:"Cormorant Garamond",Georgia,serif}
+  button{font:inherit;border:0;cursor:pointer}
+  .oculto{display:none!important}
+
+  /* ─── Estructura: la app ocupa justo la pantalla, solo el centro hace scroll ─── */
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--fondo)}
+  @media (display-mode: standalone){
+    html,body{height:100vh;overflow:hidden;background:#000}
+    #app{bottom:auto;height:100vh}
+    #app header{padding-top:calc(env(safe-area-inset-top) + 44px)}   /* por debajo de la franja oscura de iOS */
+  }
+  header{flex:none;z-index:10;background:var(--negro);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--oro)}
+  header img{height:26px}
+  header .esp{flex:1}
+  .pill{font-size:12px;font-weight:700;padding:8px 12px;border-radius:99px;background:#1c1c1c;color:#fff;white-space:nowrap;cursor:pointer}
   .pill.off{background:var(--err)}
-  .pill.pend{background:var(--dup)}
-  main{padding:16px;max-width:560px;margin:0 auto}
-  .card{background:var(--tarjeta);border-radius:var(--radio);padding:16px;margin-bottom:14px;
-    box-shadow:0 2px 10px rgba(0,0,0,.08)}
-  label{font-size:13px;color:var(--suave);display:block;margin:0 0 6px}
-  input,select{width:100%;font-size:17px;padding:12px 14px;border:1.5px solid #d6d6d6;border-radius:12px;
-    background:#fff;color:var(--texto)}
-  input:focus,select:focus{outline:none;border-color:var(--morado-2)}
+  .pill.pend{background:var(--dup);color:#000}
+  main{max-width:560px;margin:0 auto;padding:16px 16px 24px}
+
+  /* ─── Piezas comunes ─── */
+  .tarjeta{background:var(--tarjeta);border-radius:var(--radio);padding:18px;box-shadow:var(--sombra);margin-bottom:14px}
+  .tit{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--oro-osc);margin-bottom:10px}
+  label{font-size:12px;font-weight:700;color:var(--suave);display:block;margin:0 0 6px}
+  input{width:100%;font:inherit;font-size:16px;font-weight:600;padding:13px 14px;border:1.5px solid var(--linea);border-radius:12px;background:#fff;color:var(--tinta)}
+  input:focus{outline:none;border-color:var(--oro)}
+  .boton{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--oro);color:#000;font-weight:700;font-size:16px;border-radius:14px;padding:15px 18px}
+  .boton.negro{background:var(--negro);color:var(--oro)}
+  .secundario{display:flex;align-items:center;justify-content:center;gap:6px;background:#f0ece2;color:var(--tinta);font-weight:700;font-size:14px;border-radius:12px;padding:12px}
   .fila{display:flex;gap:10px}
   .fila>*{flex:1}
-  button{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:14px;padding:14px 16px;cursor:pointer}
-  .primario{background:var(--morado);color:#fff;width:100%}
-  .secundario{background:#ececec;color:var(--morado)}
-  .chico{font-size:14px;padding:9px 12px;border-radius:10px}
-  #lector{width:100%;border-radius:var(--radio);overflow:hidden;background:#000;aspect-ratio:1/1;position:relative}
+  .nota{font-size:12.5px;color:var(--suave);margin-top:8px;line-height:1.45}
+
+  /* ─── Escanear ─── */
+  .ensayo-cab{display:flex;align-items:center;gap:12px}
+  .ensayo-cab .f{flex:1;min-width:0}
+  #lector{width:100%;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1/1;position:relative}
   #lector video{width:100%;height:100%;object-fit:cover;display:block}
-  #camMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:30px;font-size:15px;background:#111111}
+  #camMsg{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:#cfcac0;text-align:center;padding:30px;font-size:14px;line-height:1.5;background:#0c0c0c}
+  #camMsg::before{content:"";width:64px;height:64px;background:url(logo-escudo.png) center/contain no-repeat;opacity:.9}
   #diag{position:absolute;left:8px;bottom:8px;font:11px ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;pointer-events:none}
   #diag:empty{display:none}
-  .lista li.toca{cursor:pointer}
-  .x{color:var(--err);font-size:13px;font-weight:600}
-  #marco{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.85);border-radius:22px;pointer-events:none;
-    box-shadow:0 0 0 999px rgba(0,0,0,.25)}
-  .contador{display:flex;justify-content:space-between;align-items:baseline}
-  .contador b{font-size:34px;color:var(--morado)}
-  .lista{list-style:none;margin:0;padding:0}
-  .lista li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eeeeee}
+  #marco{position:absolute;inset:18%;border:3px solid var(--oro);border-radius:22px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.3)}
+  #marco::after{content:"Centra el QR aquí";position:absolute;left:0;right:0;bottom:-30px;text-align:center;color:#fff;font-size:12px;font-weight:700}
+  .marcador{display:flex;align-items:center;gap:16px}
+  .marcador .num{font-size:44px;font-weight:800;line-height:1}
+  .marcador .num small{font-size:18px;color:var(--suave);font-weight:700}
+  .marcador .f{flex:1}
+  .barra{height:8px;border-radius:99px;background:#efe9da;overflow:hidden;margin-top:8px}
+  .barra i{display:block;height:100%;background:var(--oro);border-radius:99px;transition:width .3s}
+
+  /* ─── Listas ─── */
+  .vistas{display:flex;background:#e8e4d9;border-radius:99px;padding:3px;margin:0 auto 14px;max-width:300px}
+  .vistas button{flex:1;background:none;color:var(--suave);font-size:13px;font-weight:700;border-radius:99px;padding:9px 0}
+  .vistas button.act{background:#fff;color:var(--tinta);box-shadow:var(--sombra)}
+  .vistas b{font-weight:800}
+  .lista{list-style:none}
+  .lista li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--linea)}
   .lista li:last-child{border-bottom:0}
-  .lista .n{flex:1}
-  .lista .n small{display:block;color:var(--suave);font-size:12px}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
-  .dot.pend{background:var(--dup)}
-  .faltan li .dot{background:#ccc}
-  .oculto{display:none!important}
-  /* Pantalla completa de resultado */
-  #flash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    color:#fff;text-align:center;padding:24px;z-index:50;transition:opacity .2s}
+  .lista .ini{width:36px;height:36px;border-radius:50%;background:var(--negro);color:var(--oro);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;position:relative}
+  .lista .ini.gris{background:#e8e4d9;color:var(--suave)}
+  .lista .ini .pend{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:var(--dup);border:2px solid #fff}
+  .lista .n{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+  .lista .n small{display:block;color:var(--suave);font-size:12px;font-weight:500;margin-top:2px}
+  .lista .vacio{color:var(--suave);font-size:14px;justify-content:center}
+  .accion{font-size:13px;font-weight:700;border-radius:10px;padding:9px 12px;flex:none}
+  .accion.marcar{background:var(--oro);color:#000}
+  .accion.quitar{background:none;color:var(--err)}
+  .instr{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--oro-osc);padding:16px 0 4px}
+  #buscar{margin-bottom:6px}
+  .leyenda{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:var(--suave);margin-top:10px}
+  .leyenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+
+  /* ─── Navegación inferior ─── */
+  nav{flex:none;z-index:10;background:#fff;border-top:1px solid var(--linea);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;max-width:180px;background:none;color:#8b877d;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;padding:6px 0;position:relative}
+  nav button svg{width:24px;height:24px}
+  nav button.act{color:var(--negro)}
+  nav button.act::after{content:"";position:absolute;top:-7px;width:28px;height:3px;border-radius:3px;background:var(--oro)}
+
+  /* ─── Primera vez (configuración) ─── */
+  #vConfig .bienvenida{text-align:center;margin:10px 0 18px}
+  #vConfig .bienvenida img{width:70px}
+  #vConfig .bienvenida h2{font-size:30px;margin-top:8px}
+  #vConfig .bienvenida p{font-size:13.5px;color:var(--suave);margin-top:4px}
+
+  /* ─── Pantalla completa de resultado ─── */
+  #flash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;z-index:50}
   #flash.ok{background:var(--ok)} #flash.dup{background:var(--dup)} #flash.err{background:var(--err)}
-  #flash .ico{font-size:96px;line-height:1}
-  #flash .nom{font-size:30px;font-weight:700;margin-top:12px}
-  #flash .ins{font-size:18px;opacity:.9;margin-top:4px}
-  #flash .msg{font-size:16px;margin-top:18px;opacity:.9}
-  .tabs{display:flex;gap:8px;margin-bottom:10px}
-  .tabs button{flex:1;font-size:14px;padding:10px}
-  .tabs .act{background:var(--morado);color:#fff}
-  .aviso{font-size:13px;color:var(--suave);margin:8px 0 0}
-  #buscar{margin-bottom:8px}
+  #flash .ico{width:120px;height:120px;border-radius:50%;border:4px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:64px;font-weight:800;line-height:1}
+  #flash .nom{font-family:"Cormorant Garamond",Georgia,serif;font-size:38px;font-weight:700;margin-top:18px;line-height:1.1}
+  #flash .ins{font-size:16px;opacity:.9;margin-top:6px;font-weight:600}
+  #flash .msg{font-size:15px;margin-top:18px;opacity:.95;font-weight:600}
 </style>
 </head>
 <body>
-<header>
-  <h1>Control de Ensayos<small>Sección de Instrumentos · SS 2027</small></h1>
-  <span id="estadoRed" class="pill">…</span>
-</header>
+<div id="app">
+  <header>
+    <img src="logo.png" alt="Cofradía Jesús de la Humillación">
+    <div class="esp"></div>
+    <span id="estadoRed" class="pill">…</span>
+  </header>
 
-<main>
-  <!-- CONFIGURACIÓN (primera vez) -->
-  <section id="vConfig" class="oculto">
-    <div class="card">
-      <h2 style="margin-top:0">Configuración</h2>
-      <label>URL del script (Apps Script)</label>
-      <input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-      <div style="height:12px"></div>
-      <label>PIN</label>
-      <input id="cfgPin" type="password" inputmode="text" autocomplete="off">
-      <div style="height:12px"></div>
-      <label>Tu nombre (quién valida)</label>
-      <input id="cfgYo" placeholder="Ej. Raúl" autocomplete="name">
-      <div style="height:16px"></div>
-      <button class="primario" id="btnGuardarCfg">Guardar y conectar</button>
-      <p class="aviso" id="cfgMsg"></p>
-    </div>
-  </section>
-
-  <!-- PRINCIPAL -->
-  <section id="vMain" class="oculto">
-    <div class="card">
-      <label>Ensayo</label>
-      <input id="ensayo" list="ensayosPrevios" autocomplete="off">
-      <datalist id="ensayosPrevios"></datalist>
-      <p class="aviso">Todos los móviles deben usar el mismo nombre de ensayo.</p>
-    </div>
-
-    <div class="card" style="padding:10px">
-      <div id="lector"><video id="video" playsinline muted></video><div id="marco"></div><div id="camMsg">Pulsa «Empezar a escanear»</div><div id="diag"></div></div>
-      <input type="file" id="foto" accept="image/*" capture="environment" class="oculto">
-      <div class="fila" style="margin-top:10px">
-        <button class="primario" id="btnCam">📷 Empezar a escanear</button>
+  <div id="scroll"><main>
+    <!-- PRIMERA VEZ / AJUSTES -->
+    <section id="vConfig" class="oculto">
+      <div class="bienvenida" id="bienvenida">
+        <img src="logo-escudo.png" alt="">
+        <h2 class="serif">Control de Ensayos</h2>
+        <p>Sección de Instrumentos · Semana Santa 2027</p>
       </div>
-      <div class="fila" style="margin-top:8px">
-        <button class="secundario chico" id="btnFoto">📸 Foto</button>
-        <button class="secundario chico" id="btnManual">⌨️ A mano</button>
-        <button class="secundario chico" id="btnSync">🔄 Sincronizar</button>
+      <div class="tarjeta">
+        <div class="tit">Conexión con la hoja</div>
+        <label>URL del script (acaba en /exec)</label>
+        <input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+        <div style="height:12px"></div>
+        <label>PIN</label>
+        <input id="cfgPin" type="password" autocomplete="off">
+        <div style="height:12px"></div>
+        <label>Tu nombre (quién valida)</label>
+        <input id="cfgYo" placeholder="Ej. Raúl" autocomplete="name">
+        <div style="height:16px"></div>
+        <button class="boton" id="btnGuardarCfg">Guardar y conectar</button>
+        <p class="nota" id="cfgMsg"></p>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="contador">
-        <span>Presentes</span>
-        <span><b id="nPres">0</b> / <span id="nTotal">0</span></span>
+      <div class="tarjeta" id="cajaSync">
+        <div class="tit">Sincronización</div>
+        <p class="nota" id="infoSync" style="margin:0 0 12px"></p>
+        <button class="secundario" style="width:100%" id="btnSync">⟳ Sincronizar ahora</button>
       </div>
-      <div class="tabs" style="margin-top:12px">
-        <button class="secundario act" data-tab="pres">Presentes</button>
-        <button class="secundario" data-tab="faltan">Faltan</button>
+    </section>
+
+    <!-- ESCANEAR -->
+    <section id="tEscanear" class="oculto">
+      <div class="tarjeta">
+        <div class="tit">Ensayo de hoy</div>
+        <input id="ensayo" list="ensayosPrevios" autocomplete="off">
+        <datalist id="ensayosPrevios"></datalist>
+        <p class="nota">Todos los móviles que validen deben usar el mismo nombre.</p>
       </div>
-      <ul class="lista" id="listaPres"></ul>
-      <ul class="lista faltan oculto" id="listaFaltan"></ul>
-    </div>
 
-    <div style="text-align:center;margin:20px 0 40px">
-      <button class="secundario chico" id="btnAjustes">⚙️ Ajustes</button>
-    </div>
-  </section>
+      <div class="tarjeta" style="padding:12px">
+        <div id="lector"><video id="video" playsinline muted></video><div id="marco"></div><div id="camMsg">Pulsa «Empezar a escanear»</div><div id="diag"></div></div>
+        <input type="file" id="foto" accept="image/*" capture="environment" class="oculto">
+        <div style="margin-top:12px"><button class="boton negro" id="btnCam">Empezar a escanear</button></div>
+        <div class="fila" style="margin-top:8px">
+          <button class="secundario" id="btnFoto">📸 Foto al QR</button>
+          <button class="secundario" id="btnIrLista">✍️ Marcar a mano</button>
+        </div>
+      </div>
 
-  <!-- MARCADO MANUAL -->
-  <section id="vManual" class="oculto">
-    <div class="card">
-      <h2 style="margin-top:0">Marcar a mano</h2>
-      <input id="buscar" placeholder="Buscar nombre o número…" autocomplete="off">
-      <ul class="lista" id="listaManual"></ul>
-      <div style="height:12px"></div>
-      <button class="secundario" style="width:100%" id="btnVolver">← Volver</button>
-    </div>
-  </section>
-</main>
+    </section>
+
+    <!-- ASISTENCIA -->
+    <section id="tAsistencia" class="oculto">
+      <div class="vistas"><button id="vPres" class="act">Presentes <b id="cPres">0</b></button><button id="vFaltan">Faltan <b id="cFaltan">0</b></button></div>
+      <div class="tarjeta">
+        <input id="buscar" placeholder="🔍 Buscar nombre, instrumento o nº…" autocomplete="off">
+        <ul class="lista" id="listaPres"></ul>
+        <ul class="lista oculto" id="listaFaltan"></ul>
+      </div>
+      <div class="leyenda"><span><i style="background:var(--negro)"></i>Guardado en la hoja</span><span><i style="background:var(--dup)"></i>Pendiente de subir</span></div>
+    </section>
+  </main></div>
+
+  <nav id="nav" class="oculto">
+    <button data-t="tEscanear" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Escanear</button>
+    <button data-t="tAsistencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="m15.5 10 2 2 4-4.5"/></svg>Asistencia</button>
+    <button data-t="vConfig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+  </nav>
+</div>
 
 <div id="flash" class="oculto"><div class="ico"></div><div class="nom"></div><div class="ins"></div><div class="msg"></div></div>
 
@@ -10283,9 +10327,25 @@ function normalizar(txt){
 }
 
 /* ─────────── Vistas ─────────── */
-function ver(id){
-  ['#vConfig','#vMain','#vManual'].forEach(v => $(v).classList.toggle('oculto', v !== id));
-  if (id !== '#vMain') pararCam();
+let pestana = 'tEscanear';
+// Cambia de pestaña (Escanear / Asistencia / Ajustes). Al salir de Escanear se apaga la cámara.
+function irA(t){
+  pestana = t;
+  ['tEscanear','tAsistencia','vConfig'].forEach(id => $('#' + id).classList.toggle('oculto', id !== t));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('act', b.dataset.t === t));
+  if (t !== 'tEscanear') pararCam();
+  if (t === 'vConfig'){ $('#cfgUrl').value = cfg.url; $('#cfgPin').value = cfg.pin; $('#cfgYo').value = cfg.yo; pintarInfoSync(); }
+  if (t === 'tAsistencia') pintarListas();
+  $('#scroll').scrollTop = 0;
+}
+// Primera vez: solo la configuración, sin menú abajo
+function modoInicial(){
+  $('#bienvenida').classList.remove('oculto'); $('#cajaSync').classList.add('oculto'); $('#nav').classList.add('oculto');
+  ['tEscanear','tAsistencia'].forEach(id => $('#' + id).classList.add('oculto')); $('#vConfig').classList.remove('oculto');
+}
+function modoApp(){
+  $('#bienvenida').classList.add('oculto'); $('#cajaSync').classList.remove('oculto'); $('#nav').classList.remove('oculto');
+  irA('tEscanear');
 }
 
 /* ─────────── Red con Apps Script ─────────── */
@@ -10349,7 +10409,7 @@ async function sincronizar(silencioso){
     fallos++; ultimoError = err.message || 'Error';
     if (!silencioso) aviso('err', '⚠', 'No se pudo sincronizar', '', ultimoError + ' · Está guardado en el móvil, se reintentará solo');
   }finally{
-    sincronizando = false; pintarEstado(); pintarListas();
+    sincronizando = false; pintarEstado(); pintarListas(); if (pestana === 'vConfig' && cfg) pintarInfoSync();
     if (cola.length){
       // si quedan pendientes: enseguida si fue bien, y si falla cada vez más espaciado (5 s, 10 s, 20 s… máx. 2 min)
       const espera = fallos ? Math.min(120000, 5000 * 2 ** (fallos - 1)) : 1000;
@@ -10409,7 +10469,7 @@ async function empezarCam(){
     catch(e){ if (e.name === 'NotAllowedError') throw e; stream = await navigator.mediaDevices.getUserMedia({video: true, audio: false}); }
     const v = $('#video'); v.srcObject = stream; v.setAttribute('playsinline', ''); v.muted = true;
     await v.play();
-    escaneando = true; camMsg(''); $('#btnCam').textContent = '⏸ Parar cámara';
+    escaneando = true; camMsg(''); $('#btnCam').textContent = 'Parar cámara';
     bucle();
   }catch(e){
     pararCam();
@@ -10470,7 +10530,7 @@ function pararCam(){
   escaneando = false;
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
   const v = document.getElementById('video'); if (v) v.srcObject = null;
-  const b = document.getElementById('btnCam'); if (b) b.textContent = '📷 Empezar a escanear';
+  const b = document.getElementById('btnCam'); if (b) b.textContent = 'Empezar a escanear';
   if (document.getElementById('camMsg') && !$('#camMsg').textContent) camMsg('Pulsa «Empezar a escanear»');
 }
 
@@ -10497,7 +10557,7 @@ function desmarcar(id){
   delete hechos[k];
   LS.set('hechos', hechos); LS.set('cola', cola);
   aviso('dup', '↩', m.nombre, '', 'Asistencia quitada');
-  pintarListas(); pintarEstado(); if (!$('#vManual').classList.contains('oculto')) pintarManual();
+  pintarListas(); pintarEstado();
   setTimeout(() => sincronizar(true), 500);
 }
 
@@ -10534,8 +10594,11 @@ function pintarEstado(){
   p.title = ultimoError || ('Última sincronización: ' + haceCuanto(ultimaSync));
   if (sincronizando){ p.textContent = '⟳ Sincronizando…'; return; }
   if (navigator.onLine === false){ p.classList.add('off'); p.textContent = `Sin red · ${cola.length} pend.`; return; }
-  if (cola.length){ p.classList.add(fallos ? 'off' : 'pend'); p.textContent = `${cola.length} pendientes${fallos ? ' · reintentando' : ''}`; return; }
+  if (cola.length){ p.classList.add(fallos ? 'off' : 'pend'); p.textContent = `${cola.length} pendiente${cola.length > 1 ? 's' : ''}${fallos ? ' · reintentando' : ''}`; return; }
   p.textContent = '✓ ' + haceCuanto(ultimaSync);
+}
+function pintarInfoSync(){
+  $('#infoSync').textContent = `Última sincronización: ${haceCuanto(ultimaSync)}. ${cola.length ? cola.length + ' marcajes pendientes de subir.' : 'No queda nada pendiente.'}${ultimoError ? ' Último error: ' + ultimoError : ''}`;
 }
 $('#estadoRed').onclick = () => { fallos = 0; sincronizar(false); };
 $('#estadoRed').style.cursor = 'pointer';
@@ -10545,33 +10608,48 @@ function pintarEnsayos(){
   $('#ensayosPrevios').innerHTML = ensayos.map(e => `<option value="${esc(e)}">`).join('');
 }
 
+let verFaltan = false;
+const ini = n => esc(String(n).trim().charAt(0).toUpperCase());
+// Pinta contador, barra, últimos escaneados y las listas de Presentes / Faltan (con buscador)
 function pintarListas(){
-  const e = ensayoActual(), mp = mapa();
+  const e = ensayoActual(), mp = mapa(), q = $('#buscar').value.trim().toLowerCase();
   const pres = Object.entries(hechos).filter(([k]) => k.startsWith(e + '|'))
     .map(([k, v]) => ({id: k.slice(e.length + 1), ...v})).sort((a, b) => b.ts - a.ts);
   const setPres = new Set(pres.map(p => p.id));
-  $('#nPres').textContent = pres.length;
-  $('#nTotal').textContent = miembros.length;
-  $('#listaPres').innerHTML = pres.map(p => {
+  const faltan = miembros.filter(m => !setPres.has(m.id));
+  const coincide = m => !q || m.nombre.toLowerCase().includes(q) || m.id.includes(q) || (m.instrumento || '').toLowerCase().includes(q);
+
+  $('#cPres').textContent = pres.length;
+  $('#cFaltan').textContent = faltan.length;
+
+  const filaPres = p => {
     const m = mp[p.id] || {nombre: p.id, instrumento: ''};
     const h = new Date(p.ts).toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
-    return `<li class="toca" data-id="${p.id}"><span class="dot ${p.sync ? '' : 'pend'}"></span><span class="n">${esc(m.nombre)}<small>${esc(m.instrumento)} · ${h}</small></span><span class="x">Quitar</span></li>`;
-  }).join('') || '<li><span class="n" style="color:var(--suave)">Nadie todavía</span></li>';
-  $('#listaFaltan').innerHTML = miembros.filter(m => !setPres.has(m.id))
-    .sort((a, b) => a.instrumento.localeCompare(b.instrumento) || a.nombre.localeCompare(b.nombre))
-    .map(m => `<li><span class="dot"></span><span class="n">${esc(m.nombre)}<small>${esc(m.instrumento)} · nº ${m.id}</small></span></li>`).join('')
-    || '<li><span class="n" style="color:var(--ok)">¡Están todos! 🎉</span></li>';
-}
+    return `<li><span class="ini">${ini(m.nombre)}${p.sync ? '' : '<span class="pend"></span>'}</span>
+      <span class="n">${esc(m.nombre)}<small>${m.instrumento ? esc(m.instrumento) + ' · ' : ''}${h}</small></span>
+      <button class="accion quitar" data-quitar="${p.id}">Quitar</button></li>`;
+  };
+  // Presentes
+  const pf = pres.filter(p => coincide(mp[p.id] || {nombre: p.id, id: p.id}));
+  $('#listaPres').innerHTML = pf.map(filaPres).join('')
+    || `<li class="vacio">${q ? 'Nadie con ese nombre' : 'Nadie todavía'}</li>`;
 
-function pintarManual(){
-  const q = $('#buscar').value.trim().toLowerCase(), e = ensayoActual();
-  $('#listaManual').innerHTML = miembros
-    .filter(m => !q || m.nombre.toLowerCase().includes(q) || m.id.includes(q) || m.instrumento.toLowerCase().includes(q))
-    .map(m => {
-      const ya = !!hechos[e + '|' + m.id];
-      return `<li><span class="n">${esc(m.nombre)}<small>${esc(m.instrumento)} · nº ${m.id}</small></span>
-        <button class="chico ${ya ? 'secundario' : 'primario'}" style="width:auto" data-id="${m.id}" data-ya="${ya ? 1 : ''}">${ya ? '✓ Quitar' : 'Marcar'}</button></li>`;
-    }).join('');
+  // Faltan, agrupados por instrumento, con botón para marcar a mano
+  let html = '', grupo = null;
+  faltan.filter(coincide)
+    .sort((a, b) => (a.instrumento || '').localeCompare(b.instrumento || '') || a.nombre.localeCompare(b.nombre))
+    .forEach(m => {
+      if ((m.instrumento || '') !== grupo){ grupo = m.instrumento || ''; if (grupo) html += `<li class="instr">${esc(grupo)}</li>`; }
+      html += `<li><span class="ini gris">${ini(m.nombre)}</span><span class="n">${esc(m.nombre)}<small>nº ${esc(m.id)}</small></span>
+        <button class="accion marcar" data-marcar="${m.id}">Marcar</button></li>`;
+    });
+  $('#listaFaltan').innerHTML = html
+    || `<li class="vacio" style="color:var(--ok)">${q ? 'Nadie con ese nombre' : '¡Están todos! 🎉'}</li>`;
+}
+function verLista(faltan){
+  verFaltan = faltan;
+  $('#vPres').classList.toggle('act', !faltan); $('#vFaltan').classList.toggle('act', faltan);
+  $('#listaPres').classList.toggle('oculto', faltan); $('#listaFaltan').classList.toggle('oculto', !faltan);
 }
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -10585,28 +10663,29 @@ $('#btnGuardarCfg').onclick = async () => {
   try{
     await cargarMiembros();
     LS.set('cfg', cfg); $('#cfgMsg').textContent = '';
-    ver('#vMain'); pintarListas(); pintarEstado(); sincronizar(true);
+    if (!anterior) modoApp(); else aviso('ok', '✓', 'Guardado', '', 'Conectado con la hoja');
+    pintarListas(); pintarEstado(); sincronizar(true);
   }catch(err){
     cfg = anterior; $('#cfgMsg').textContent = '❌ ' + (err.message || 'No se pudo conectar');
   }
 };
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => irA(b.dataset.t));
 $('#btnCam').onclick = () => escaneando ? pararCam() : empezarCam();
-$('#btnSync').onclick = () => sincronizar(false);
-$('#btnManual').onclick = () => { if (!ensayoActual()) return aviso('err','⚠','Pon nombre al ensayo','',''); $('#buscar').value=''; pintarManual(); ver('#vManual'); };
-$('#btnVolver').onclick = () => { ver('#vMain'); pintarListas(); };
-$('#buscar').oninput = pintarManual;
-$('#listaManual').onclick = ev => { const b = ev.target.closest('button[data-id]'); if (!b) return; if (b.dataset.ya) desmarcar(b.dataset.id); else { registrar(b.dataset.id); pintarManual(); } };
-$('#listaPres').onclick = ev => { const li = ev.target.closest('li[data-id]'); if (li) desmarcar(li.dataset.id); };
+$('#btnSync').onclick = () => { fallos = 0; sincronizar(false); };
+$('#btnIrLista').onclick = () => { if (!ensayoActual()) return aviso('err','⚠','Pon nombre al ensayo','',''); irA('tAsistencia'); verLista(true); $('#buscar').focus(); };
+$('#vPres').onclick = () => verLista(false);
+$('#vFaltan').onclick = () => verLista(true);
+$('#buscar').oninput = pintarListas;
+// Botones Quitar (en Escanear y en Presentes) y Marcar (en Faltan)
+document.addEventListener('click', ev => {
+  const q = ev.target.closest('[data-quitar]'), m = ev.target.closest('[data-marcar]');
+  if (q) desmarcar(q.dataset.quitar);
+  if (m){ if (!ensayoActual()) return aviso('err','⚠','Pon nombre al ensayo','',''); registrar(m.dataset.marcar); }
+});
 $('#btnFoto').onclick = () => { if (!ensayoActual()) return aviso('err','⚠','Pon nombre al ensayo','',''); pararCam(); $('#foto').value = ''; $('#foto').click(); };
 $('#foto').onchange = ev => leerFoto(ev.target.files[0]);
-$('#btnAjustes').onclick = () => { $('#cfgUrl').value = cfg.url; $('#cfgPin').value = cfg.pin; $('#cfgYo').value = cfg.yo; ver('#vConfig'); };
 $('#ensayo').onchange = $('#ensayo').oninput = () => { LS.set('ensayoActual', {nombre: ensayoActual(), dia: hoy()}); pintarListas(); };
 $('#ensayo').onblur = () => sincronizar(true);
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('act', x === b));
-  $('#listaPres').classList.toggle('oculto', b.dataset.tab !== 'pres');
-  $('#listaFaltan').classList.toggle('oculto', b.dataset.tab !== 'faltan');
-});
 window.addEventListener('online',  () => { fallos = 0; pintarEstado(); sincronizar(true); });
 window.addEventListener('offline', pintarEstado);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(true); else pararCam(); });
@@ -10616,9 +10695,19 @@ setInterval(() => { if (!document.hidden) sincronizar(true); }, 120000);   // ve
 const guardado = LS.get('ensayoActual', null);
 $('#ensayo').value = (guardado && guardado.dia === hoy() && guardado.nombre) ? guardado.nombre : ('Ensayo ' + hoy());
 pintarEnsayos();
-if (cfg){ ver('#vMain'); pintarListas(); pintarEstado(); sincronizar(true); }
-else ver('#vConfig');
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if (cfg){ modoApp(); pintarListas(); pintarEstado(); sincronizar(true); }
+else modoInicial();
+/* ─────────── Actualizaciones automáticas ─────────── */
+if ('serviceWorker' in navigator){
+  const habiaVersion = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });   // al volver, mira si hay versión nueva
+  });
+  let recargada = false;   // cuando entra una versión nueva, recarga una vez (no si estás escaneando)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (habiaVersion && !recargada && !escaneando){ recargada = true; location.reload(); }
+  });
+}
 </script>
 </body>
 </html>
