@@ -50,6 +50,8 @@
     html,body{height:100vh;overflow:hidden}
     /* El fondo de la página en negro: iOS lo usa para la franja de la hora y así no sale un degradado gris */
     html,body{background:#000}
+    /* iOS oscurece una franja bajo la hora: bajamos el logo y los botones para que queden por debajo */
+    header{padding-top:calc(env(safe-area-inset-top) + 40px)}
     #vApp{bottom:auto;height:100vh}
   }
   #scroll{background:var(--fondo);flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-gutter:stable}
