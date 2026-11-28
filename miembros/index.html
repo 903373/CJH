@@ -103,6 +103,32 @@
   .noFui{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--falta)}
   .interruptor{display:flex;justify-content:center;margin:4px 0 14px}
   .interruptor button{background:#fff;color:var(--tinta);font-size:13px;font-weight:600;border-radius:99px;padding:9px 16px;box-shadow:var(--sombra)}
+  /* Selector Mes / Lista */
+  .vistas{display:flex;background:#e8e4d9;border-radius:99px;padding:3px;margin:0 auto 14px;max-width:240px}
+  .vistas button{flex:1;background:none;color:var(--suave);font-size:13px;font-weight:700;border-radius:99px;padding:8px 0}
+  .vistas button.act{background:#fff;color:var(--tinta);box-shadow:var(--sombra)}
+  /* Vista de mes */
+  .cab-mes{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cab-mes h2{font-size:24px;font-weight:700;text-transform:capitalize}
+  .cab-mes button{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--tinta);font-size:20px;box-shadow:var(--sombra)}
+  .cab-mes button:disabled{opacity:.3}
+  .rejilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .rejilla .sem{text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--suave);padding:4px 0}
+  .celda{position:relative;aspect-ratio:1;border-radius:10px;background:none;color:var(--tinta);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0}
+  .celda.vacia{visibility:hidden}
+  .celda.hoy{box-shadow:inset 0 0 0 2px var(--tinta)}
+  .celda.ordinario{background:var(--oro);color:#000}
+  .celda.general{background:var(--negro);color:var(--oro)}
+  .celda.acto{background:#fff;box-shadow:inset 0 0 0 2px var(--oro)}
+  /* Días ya pasados: colores apagados (sin opacity, para que el ✓ verde se vea bien) */
+  .celda.pasado.ordinario{background:#e9dcae;color:#7a6a35}
+  .celda.pasado.general{background:#77736b;color:#e9dcae}
+  .celda.pasado.acto{box-shadow:inset 0 0 0 2px #e9dcae;color:var(--suave)}
+  .celda.sel{outline:3px solid var(--oro-osc);outline-offset:2px}
+  .celda .ok{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;background:var(--ok);color:#fff;font-size:10px;display:grid;place-items:center;border:2px solid var(--fondo)}
+  .leyenda{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;margin:14px 0 16px;font-size:11.5px;color:var(--suave)}
+  .leyenda i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+  .detalle-vacio{text-align:center;color:var(--suave);font-size:13px;padding:10px}
 
   /* ─── Avisos ─── */
   .aviso{background:#fff;border-radius:var(--radio);padding:18px;margin-bottom:12px;box-shadow:var(--sombra)}
@@ -180,8 +206,12 @@
     </section>
 
     <section id="tCalendario" class="oculto">
-      <div class="interruptor"><button id="btnPasados">Ver también los pasados</button></div>
-      <div id="calendario"></div>
+      <div class="vistas"><button id="vMes" class="act">Mes</button><button id="vLista">Lista</button></div>
+      <div id="calMes"></div>
+      <div id="calLista" class="oculto">
+        <div class="interruptor"><button id="btnPasados">Ver también los pasados</button></div>
+        <div id="calendario"></div>
+      </div>
     </section>
 
     <section id="tAvisos" class="oculto">
@@ -222,6 +252,8 @@ let perfiles = LS.get('perfiles', []);        // [{codigo, nombre}]
 let actual   = LS.get('actual', null);        // código del perfil abierto
 let datos    = null;                          // lo último recibido de la hoja
 let verPasados = false, cargando = false;
+let vista = LS.get('vistaCal', 'mes');        // 'mes' o 'lista' (se recuerda)
+let mesVisto = null, diaSel = null;           // mes mostrado ('yyyy-mm') y día pulsado
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -338,7 +370,29 @@ function pintarInicio(){
     : `<li class="vacio">Todavía no hay ensayos registrados. ¡Nos vemos en el primero!</li>`;
 }
 
+// Clase de color según el tipo de cita: general / ordinario / acto
+const claseTipo = t => /general/i.test(t) ? 'general' : String(t).startsWith('Ensayo') ? 'ordinario' : 'acto';
+
+// Tarjeta de una cita (la usan la vista de lista y el detalle del día en la vista de mes)
+function tarjetaEvento(c, hoy, fui){
+  const d = fecha(c.fecha), pasado = c.fecha < hoy, cl = claseTipo(c.tipo);
+  const etiqueta = {general:'General', ordinario:'Ensayo', acto:'Acto'}[cl];
+  return `<div class="evento ${pasado ? 'pasado' : ''}"><div class="dia-caja"><b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span></div>
+    <div class="f"><h3>${esc(c.titulo || c.tipo)}</h3><p>${[c.hora, c.lugar].filter(Boolean).map(esc).join(' · ')}</p>
+    ${c.notas ? `<div class="notas">${esc(c.notas)}</div>` : ''}
+    ${pasado && cl !== 'acto' ? (fui.has(c.fecha) ? '<span class="fui">✓ Fuiste</span>' : '<span class="noFui">No consta asistencia</span>') : ''}</div>
+    <span class="tipo ${cl === 'ordinario' ? '' : cl}">${etiqueta}</span></div>`;
+}
+
 function pintarCalendario(){
+  $('#vMes').classList.toggle('act', vista === 'mes');
+  $('#vLista').classList.toggle('act', vista === 'lista');
+  $('#calMes').classList.toggle('oculto', vista !== 'mes');
+  $('#calLista').classList.toggle('oculto', vista !== 'lista');
+  vista === 'mes' ? pintarMes() : pintarLista();
+}
+
+function pintarLista(){
   const hoy = hoyISO(), fui = new Set(datos.asistencias.map(x => x.fecha));
   const lista = datos.calendario.filter(c => verPasados || c.fecha >= hoy);
   $('#btnPasados').textContent = verPasados ? 'Ocultar los pasados' : 'Ver también los pasados';
@@ -347,16 +401,57 @@ function pintarCalendario(){
   for (const c of lista){
     const d = fecha(c.fecha), mes = MESES[d.getMonth()] + ' ' + d.getFullYear();
     if (mes !== mesActual){ html += `<h2 class="mes serif">${mes}</h2>`; mesActual = mes; }
-    const pasado = c.fecha < hoy, esEnsayo = c.tipo.startsWith('Ensayo');
-    const clase = /general/i.test(c.tipo) ? 'general' : esEnsayo ? '' : 'acto';
-    const etiqueta = /general/i.test(c.tipo) ? 'General' : esEnsayo ? 'Ensayo' : 'Acto';
-    html += `<div class="evento ${pasado ? 'pasado' : ''}"><div class="dia-caja"><b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span></div>
-      <div class="f"><h3>${esc(c.titulo || c.tipo)}</h3><p>${[c.hora, c.lugar].filter(Boolean).map(esc).join(' · ')}</p>
-      ${c.notas ? `<div class="notas">${esc(c.notas)}</div>` : ''}
-      ${pasado && esEnsayo ? (fui.has(c.fecha) ? '<span class="fui">✓ Fuiste</span>' : '<span class="noFui">No consta asistencia</span>') : ''}</div>
-      <span class="tipo ${clase}">${etiqueta}</span></div>`;
+    html += tarjetaEvento(c, hoy, fui);
   }
   $('#calendario').innerHTML = html;
+}
+
+// Vista de mes: rejilla L-D con los días coloreados según el tipo de cita
+function pintarMes(){
+  const hoy = hoyISO(), fui = new Set(datos.asistencias.map(x => x.fecha));
+  const cal = datos.calendario;
+  // Meses que tienen citas: limitan hasta dónde se puede avanzar/retroceder
+  const meses = [...new Set(cal.map(c => c.fecha.slice(0, 7)))].sort();
+  if (!mesVisto){                                   // al abrir: el mes de la próxima cita (o el actual)
+    const prox = cal.find(c => c.fecha >= hoy);
+    mesVisto = prox ? prox.fecha.slice(0, 7) : (meses[meses.length - 1] || hoy.slice(0, 7));
+    diaSel = prox && prox.fecha.slice(0, 7) === mesVisto ? prox.fecha : null;
+  }
+  const [a, m] = mesVisto.split('-').map(Number);
+  const primero = new Date(a, m - 1, 1), diasMes = new Date(a, m, 0).getDate();
+  const hueco = (primero.getDay() + 6) % 7;         // la semana empieza en lunes
+  const porDia = {};                                // citas agrupadas por fecha
+  cal.forEach(c => (porDia[c.fecha] = porDia[c.fecha] || []).push(c));
+
+  let celdas = ['L','M','X','J','V','S','D'].map(s => `<div class="sem">${s}</div>`).join('');
+  celdas += '<div class="celda vacia"></div>'.repeat(hueco);
+  for (let d = 1; d <= diasMes; d++){
+    const iso = `${mesVisto}-${String(d).padStart(2, '0')}`, ev = porDia[iso];
+    // Si un día tiene varias citas manda la más importante: general > ensayo > acto
+    const cl = ev ? ['general', 'ordinario', 'acto'].find(t => ev.some(c => claseTipo(c.tipo) === t)) : '';
+    const clases = ['celda', cl, iso === hoy ? 'hoy' : '', ev && iso < hoy ? 'pasado' : '', iso === diaSel ? 'sel' : ''].join(' ');
+    celdas += `<button class="${clases}" data-f="${iso}" ${ev ? '' : 'disabled'}>${d}${fui.has(iso) ? '<span class="ok">✓</span>' : ''}</button>`;
+  }
+
+  const i = meses.indexOf(mesVisto);
+  const detalle = diaSel && porDia[diaSel]
+    ? porDia[diaSel].map(c => tarjetaEvento(c, hoy, fui)).join('')
+    : '<p class="detalle-vacio">Toca un día marcado para ver los detalles.</p>';
+  $('#calMes').innerHTML = `
+    <div class="cab-mes"><button id="mesAnt" ${i <= 0 ? 'disabled' : ''} aria-label="Mes anterior">‹</button>
+      <h2 class="serif">${MESES[m - 1]} ${a}</h2>
+      <button id="mesSig" ${i < 0 || i >= meses.length - 1 ? 'disabled' : ''} aria-label="Mes siguiente">›</button></div>
+    <div class="tarjeta"><div class="rejilla">${celdas}</div></div>
+    <div class="leyenda"><span><i style="background:var(--oro)"></i>Ensayo</span><span><i style="background:#000"></i>General</span>
+      <span><i style="box-shadow:inset 0 0 0 2px var(--oro)"></i>Acto</span><span><i style="background:var(--ok);border-radius:50%"></i>Fuiste</span></div>
+    ${detalle}`;
+
+  // Navegación entre meses (solo por los meses que tienen citas)
+  const ir = paso => { mesVisto = meses[(i < 0 ? 0 : i) + paso]; diaSel = null; pintarMes(); };
+  $('#mesAnt').onclick = () => ir(-1);
+  $('#mesSig').onclick = () => ir(1);
+  $('#calMes').querySelectorAll('.celda[data-f]:not([disabled])').forEach(b =>
+    b.onclick = () => { diaSel = b.dataset.f; pintarMes(); });
 }
 
 function pintarAvisos(){
@@ -382,6 +477,8 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   window.scrollTo(0, 0);
 });
 $('#btnPasados').onclick = () => { verPasados = !verPasados; pintarCalendario(); };
+$('#vMes').onclick   = () => { vista = 'mes';   LS.set('vistaCal', vista); pintarCalendario(); };
+$('#vLista').onclick = () => { vista = 'lista'; LS.set('vistaCal', vista); pintarCalendario(); };
 
 /* ─── Perfiles (varios miembros en un mismo móvil) ─── */
 function abrirPerfiles(){
