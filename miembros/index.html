@@ -44,6 +44,12 @@
   /* La app ocupa justo la pantalla: cabecera arriba, menú abajo y solo el contenido hace scroll
      (así el menú no se mueve al cambiar de pestaña) */
   #vApp{position:fixed;inset:0;display:flex;flex-direction:column}
+  /* App instalada en iPhone: iOS mide la pantalla sin la barra de estado y deja un hueco abajo;
+     100vh sí es la pantalla entera, así que el menú llega hasta el borde */
+  @media (display-mode: standalone){
+    html,body{height:100vh;overflow:hidden}
+    #vApp{bottom:auto;height:100vh}
+  }
   #scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-gutter:stable}
   header{flex:none;z-index:10;background:var(--negro);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--oro)}
   header img{height:26px}
@@ -172,6 +178,13 @@
   .instalar .botones{width:100%;display:flex;gap:10px}
   .instalar .boton{flex:1;padding:12px}
   .instalar .ahoraNo{background:none;color:#cfcac0;font-weight:600;font-size:13px;padding:12px}
+  /* Versión pequeña (tras pulsar «Ahora no»): una sola línea que no desaparece */
+  .instalar.mini{flex-wrap:nowrap;padding:10px 12px;gap:10px}
+  .instalar.mini img{width:34px;height:34px;border-radius:9px}
+  .instalar.mini b{font-size:14px}
+  .instalar.mini p,.instalar.mini .ahoraNo{display:none}
+  .instalar.mini .botones{width:auto}
+  .instalar.mini .boton{padding:8px 14px;font-size:14px;border-radius:10px}
   .enlaceInstalar{margin-top:18px;background:none;color:var(--oro-osc);font-weight:700;font-size:14px;text-decoration:underline}
   #capaInst{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
   #hojaInst{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
@@ -273,7 +286,6 @@
     <h3 class="serif">¿Quién eres?</h3>
     <div id="listaPerfiles"></div>
     <div class="acciones">
-      <button class="secundario oculto" id="btnInstPerfil">📲 Instalar la app en este móvil</button>
       <button class="secundario" id="btnAnadir">＋ Añadir otro miembro en este móvil</button>
       <button class="peligro" id="btnQuitar">Quitar este perfil del móvil</button>
     </div>
@@ -636,15 +648,15 @@ async function lanzarInstalar(){
 // Enseña u oculta la tarjeta y los botones de instalar
 function mostrarOpcionesInstalar(){
   const yaEsta = instalada();
-  const pospuesto = Date.now() < LS.get('instalarMasTarde', 0);
-  $('#cajaInstalar').classList.toggle('oculto', yaEsta || pospuesto || LS.get('instalada', false));
+  $('#cajaInstalar').classList.toggle('oculto', yaEsta || LS.get('instalada', false));
+  const peque = LS.get('instalarPeque', false);                     // tras «Ahora no» queda en pequeño
+  $('#cajaInstalar').classList.toggle('mini', peque);
+  $('#cajaInstalar b').textContent = peque ? 'Instala la app' : 'Instala la app en tu móvil';
   $('#btnInstAcceso').classList.toggle('oculto', yaEsta);
-  $('#btnInstPerfil').classList.toggle('oculto', yaEsta);
 }
 $('#btnInstalar').onclick = () => avisoInstalar ? lanzarInstalar() : abrirInstalar();
-$('#btnNoInstalar').onclick = () => { LS.set('instalarMasTarde', Date.now() + 7 * 864e5); mostrarOpcionesInstalar(); };  // vuelve a salir en 7 días
+$('#btnNoInstalar').onclick = () => { LS.set('instalarPeque', true); mostrarOpcionesInstalar(); };
 $('#btnInstAcceso').onclick = () => abrirInstalar();
-$('#btnInstPerfil').onclick = () => { cerrarPerfiles(); abrirInstalar(); };
 $('#capaInst').onclick = e => { if (e.target.id === 'capaInst') cerrarInstalar(); };
 mostrarOpcionesInstalar();
 
