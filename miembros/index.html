@@ -671,7 +671,19 @@ mostrarOpcionesInstalar();
     mostrarApp(); if (datos) pintar(); actualizar(true);
   } else mostrarAcceso(false);
 })();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+/* ─── Actualizaciones automáticas ─── */
+if ('serviceWorker' in navigator){
+  const habiaVersion = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    // Cada vez que se vuelve a la app, mira si hay versión nueva en GitHub
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+  });
+  // Cuando entra una versión nueva, recarga una vez para enseñarla (no la primera vez que se instala)
+  let recargada = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (habiaVersion && !recargada){ recargada = true; location.reload(); }
+  });
+}
 </script>
 </body>
 </html>
