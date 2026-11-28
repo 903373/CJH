@@ -1,6 +1,6 @@
 // App de miembros: abre aunque no haya cobertura (los datos se guardan aparte en el móvil).
-const CACHE = 'miembros-v3';
-const ARCHIVOS = ['./', './index.html', './manifest.json', './logo.png', '../icon-192.png'];
+const CACHE = 'miembros-v6';
+const ARCHIVOS = ['./', './index.html', './manifest.json', './logo.png', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('miembros-') && k !== CACHE).map(k => caches.delete(k))))

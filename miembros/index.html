@@ -8,8 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Mi Sección · CJH</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Mi Sección">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -40,7 +41,11 @@
   #btnVolverPerfiles{margin-top:22px;background:none;color:#c9c5bb;font-size:14px;text-decoration:underline}
 
   /* ─── Cabecera ─── */
-  header{position:sticky;top:0;z-index:10;background:var(--negro);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--oro)}
+  /* La app ocupa justo la pantalla: cabecera arriba, menú abajo y solo el contenido hace scroll
+     (así el menú no se mueve al cambiar de pestaña) */
+  #vApp{position:fixed;inset:0;display:flex;flex-direction:column}
+  #scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-gutter:stable}
+  header{flex:none;z-index:10;background:var(--negro);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--oro)}
   header img{height:26px}
   header .esp{flex:1}
   .chip-perfil{background:#1c1c1c;color:#fff;border-radius:99px;padding:8px 12px;font-size:13px;font-weight:600;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -48,7 +53,7 @@
   .icono.girando{animation:gira 1s linear infinite}
   @keyframes gira{to{transform:rotate(360deg)}}
 
-  main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+  main{max-width:560px;margin:0 auto;padding:16px 16px 24px}
   .estado{font-size:12px;color:var(--suave);text-align:center;margin:-4px 0 12px}
   .tarjeta{background:var(--tarjeta);border-radius:var(--radio);padding:18px;box-shadow:var(--sombra);margin-bottom:14px}
   .tit{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--oro-osc);margin-bottom:12px}
@@ -139,7 +144,7 @@
   .nuevo{display:inline-block;margin-left:6px;background:var(--oro);color:#000;font-size:9.5px;font-weight:800;letter-spacing:.1em;border-radius:99px;padding:3px 7px;vertical-align:middle}
 
   /* ─── Navegación inferior ─── */
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--linea);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav{flex:none;z-index:10;background:#fff;border-top:1px solid var(--linea);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   nav button{flex:1;max-width:180px;background:none;color:#8b877d;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;padding:6px 0;position:relative}
   nav button svg{width:24px;height:24px}
   nav button.act{color:var(--negro)}
@@ -157,6 +162,36 @@
   .acciones{display:flex;flex-direction:column;gap:10px;margin-top:16px}
   .secundario{background:#f0ece2;color:var(--tinta);font-weight:600;border-radius:14px;padding:14px}
   .peligro{background:none;color:var(--falta);font-weight:600;font-size:14px;padding:6px}
+
+  /* ─── Instalar la app ─── */
+  .instalar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--negro);color:#fff}
+  .instalar img{width:54px;height:54px;border-radius:13px;border:1px solid #333;flex:none}
+  .instalar .f{flex:1;min-width:0}
+  .instalar b{font-size:16px}
+  .instalar p{font-size:12.5px;color:#cfcac0;margin-top:3px;line-height:1.4}
+  .instalar .botones{width:100%;display:flex;gap:10px}
+  .instalar .boton{flex:1;padding:12px}
+  .instalar .ahoraNo{background:none;color:#cfcac0;font-weight:600;font-size:13px;padding:12px}
+  .enlaceInstalar{margin-top:18px;background:none;color:var(--oro-osc);font-weight:700;font-size:14px;text-decoration:underline}
+  #capaInst{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+  #hojaInst{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+  #hojaInst h3{font-size:26px;line-height:1.1}
+  #hojaInst .intro{font-size:14px;color:var(--suave);margin:8px 0 16px;line-height:1.5}
+  .paso{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--linea)}
+  .paso .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--negro);color:var(--oro);font-weight:800;display:grid;place-items:center;font-size:14px}
+  .paso .f{flex:1;font-size:14.5px;line-height:1.5}
+  .paso .f b{font-weight:700}
+  .paso small{display:block;color:var(--suave);font-size:12.5px;margin-top:4px;line-height:1.45}
+  /* "Botones" dibujados tal y como se ven en el móvil */
+  .simula{display:inline-flex;align-items:center;gap:8px;margin-top:8px;background:#f2f2f5;border:1px solid #dcdce2;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;color:#111}
+  .simula svg{width:22px;height:22px;flex:none}
+  .simula.azul{color:#0a7aff}
+  .simula.azul svg{color:#0a7aff}
+  .simula img{width:40px;height:40px;border-radius:9px}
+  .aviso-ios{background:#fff7dc;border:1px solid #ecd889;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;margin-top:6px}
+  .pestanasSO{display:flex;gap:6px;margin-bottom:6px}
+  .pestanasSO button{flex:1;background:#f0ece2;color:var(--suave);font-weight:700;font-size:13px;border-radius:10px;padding:9px 0}
+  .pestanasSO button.act{background:var(--negro);color:var(--oro)}
 </style>
 </head>
 <body>
@@ -170,6 +205,7 @@
   <button class="boton" id="btnEntrar">Entrar</button>
   <div id="accesoMsg"></div>
   <button id="btnVolverPerfiles" class="oculto">Volver</button>
+  <button class="enlaceInstalar oculto" id="btnInstAcceso">📲 ¿Cómo instalo la app en el móvil?</button>
 </section>
 
 <!-- APP -->
@@ -181,7 +217,7 @@
     <button class="icono" id="btnActualizar" aria-label="Actualizar">⟳</button>
   </header>
 
-  <main>
+  <div id="scroll"><main>
     <div class="estado" id="estado"></div>
 
     <section id="tInicio">
@@ -189,6 +225,11 @@
         <img class="marca" src="logo.png" alt="">
         <h2 class="serif" id="saludo">Hola</h2>
         <p id="subSaludo"></p>
+      </div>
+      <div class="tarjeta instalar oculto" id="cajaInstalar">
+        <img src="icon-192.png" alt="">
+        <div class="f"><b>Instala la app en tu móvil</b><p>Tendrás el escudo en la pantalla de inicio y se abrirá a pantalla completa, como cualquier otra app.</p></div>
+        <div class="botones"><button class="ahoraNo" id="btnNoInstalar">Ahora no</button><button class="boton" id="btnInstalar">Instalar</button></div>
       </div>
       <div class="tarjeta">
         <div class="tit">Mis ensayos</div>
@@ -217,7 +258,7 @@
     <section id="tAvisos" class="oculto">
       <div id="avisos"></div>
     </section>
-  </main>
+  </main></div>
 
   <nav>
     <button data-t="tInicio" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
@@ -232,11 +273,15 @@
     <h3 class="serif">¿Quién eres?</h3>
     <div id="listaPerfiles"></div>
     <div class="acciones">
+      <button class="secundario oculto" id="btnInstPerfil">📲 Instalar la app en este móvil</button>
       <button class="secundario" id="btnAnadir">＋ Añadir otro miembro en este móvil</button>
       <button class="peligro" id="btnQuitar">Quitar este perfil del móvil</button>
     </div>
   </div>
 </div>
+
+<!-- INSTRUCCIONES PARA INSTALAR -->
+<div id="capaInst" class="oculto"><div id="hojaInst"></div></div>
 
 <script>
 "use strict";
@@ -474,7 +519,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
     const ult = datos.avisos.map(x => x.fecha).sort().pop() || '';
     LS.set('avisosVistos_' + actual, ult); $('#puntoAvisos').classList.add('oculto');
   }
-  window.scrollTo(0, 0);
+  $('#scroll').scrollTop = 0;                                     // cada pestaña empieza arriba
 });
 $('#btnPasados').onclick = () => { verPasados = !verPasados; pintarCalendario(); };
 $('#vMes').onclick   = () => { vista = 'mes';   LS.set('vistaCal', vista); pintarCalendario(); };
@@ -509,6 +554,99 @@ $('#btnEntrar').onclick = () => entrar($('#codigo').value);
 $('#codigo').addEventListener('keydown', e => { if (e.key === 'Enter') entrar($('#codigo').value); });
 $('#btnActualizar').onclick = () => actualizar(false);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) actualizar(true); });
+
+/* ─── Instalar la app en la pantalla de inicio ─── */
+const UA = navigator.userAgent;
+const esIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);  // los iPad nuevos dicen ser Mac
+const esSafari = esIOS && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(UA);   // en iPhone, Safari es el navegador más fácil para instalar
+const esSamsung = /SamsungBrowser/.test(UA);
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let avisoInstalar = null;               // Android/Chrome: guarda la ventana nativa de "Instalar" para lanzarla con el botón
+
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; mostrarOpcionesInstalar(); });
+window.addEventListener('appinstalled', () => { avisoInstalar = null; LS.set('instalada', true); mostrarOpcionesInstalar(); cerrarInstalar(); });
+
+// Iconos dibujados igual que en el móvil
+const ICO = {
+  compartir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/></svg>',
+  mas:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  puntos:    '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+  rayas:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  instalar:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18.5h4"/></svg>'
+};
+const paso = (n, html) => `<div class="paso"><span class="n">${n}</span><div class="f">${html}</div></div>`;
+const final = n => paso(n, `<b>¡Listo!</b> Busca este icono en tu pantalla de inicio y abre la app siempre desde ahí:<br>
+  <span class="simula"><img src="icon-192.png" alt=""> Mi Sección</span>`);
+
+function pasosIOS(){
+  const otroNav = !esSafari ? `<div class="aviso-ios">⚠️ Estás usando otro navegador. En iPhone es <b>mucho más fácil desde Safari</b>:
+     copia el enlace con el botón de abajo, abre <b>Safari</b> (la brújula azul) y pégalo en la barra de direcciones.<br>
+     <button class="secundario" id="btnCopiarEnlace" style="margin-top:8px;width:100%">Copiar el enlace</button></div>` : '';
+  return otroNav +
+    paso(1, `Pulsa el botón <b>Compartir</b> de Safari:<br><span class="simula azul">${ICO.compartir}</span>
+      <small>Está en la barra de abajo del todo (en iPad, arriba a la derecha). Si no ves la barra, toca la parte de abajo de la pantalla.</small>`) +
+    paso(2, `En el menú que se abre, desliza hacia abajo y pulsa <b>«Añadir a pantalla de inicio»</b>:<br><span class="simula">${ICO.mas} Añadir a pantalla de inicio</span>
+      <small>Si no aparece, baja del todo, pulsa «Editar acciones…» y añádela.</small>`) +
+    paso(3, `Pulsa <b>«Añadir»</b>, arriba a la derecha:<br><span class="simula azul">Añadir</span>`) +
+    final(4) +
+    `<div class="aviso-ios">ℹ️ La primera vez que abras la app desde el icono te pedirá <b>tu código otra vez</b>. Es normal en iPhone: solo hay que hacerlo una vez.</div>`;
+}
+function pasosAndroid(){
+  // Si Chrome nos deja, un solo botón abre su ventana de instalar
+  const directo = avisoInstalar ? `<button class="boton" id="btnInstalarYa" style="width:100%;margin-bottom:6px">${ICO.instalar.replace('<svg', '<svg width="22" height="22"')} Instalar ahora</button>
+     <p class="intro" style="margin-top:0">Se abrirá una ventanita: pulsa <b>«Instalar»</b>. Si no funciona, sigue estos pasos:</p>` : '';
+  const menu = esSamsung
+    ? `Pulsa el botón de <b>menú</b> (tres rayas), abajo a la derecha:<br><span class="simula">${ICO.rayas}</span>`
+    : `Pulsa el botón de <b>menú</b> (tres puntos), arriba a la derecha:<br><span class="simula">${ICO.puntos}</span>
+       <small>En Samsung Internet son tres rayas abajo a la derecha.</small>`;
+  return directo +
+    paso(1, menu) +
+    paso(2, `Pulsa <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b> (según el móvil sale una u otra):<br>
+      <span class="simula">${ICO.instalar} Instalar aplicación</span>
+      <small>En Samsung Internet: «Añadir página a» → «Pantalla de inicio».</small>`) +
+    paso(3, `Confirma pulsando <b>«Instalar»</b> o <b>«Añadir»</b>.`) +
+    final(4);
+}
+
+function abrirInstalar(so){
+  so = so || (esIOS ? 'ios' : 'android');
+  $('#hojaInst').innerHTML = `<h3 class="serif">Instala la app</h3>
+    <p class="intro">Así tendrás el escudo en tu pantalla de inicio y la app se abrirá a pantalla completa. Es gratis, ocupa casi nada y no hace falta ninguna tienda de apps.</p>
+    <div class="pestanasSO"><button data-so="ios" class="${so === 'ios' ? 'act' : ''}">iPhone</button><button data-so="android" class="${so === 'android' ? 'act' : ''}">Android</button></div>
+    ${so === 'ios' ? pasosIOS() : pasosAndroid()}
+    <button class="secundario" id="btnCerrarInst" style="width:100%;margin-top:16px">Cerrar</button>`;
+  $('#capaInst').classList.remove('oculto');
+  $('#hojaInst').querySelectorAll('[data-so]').forEach(b => b.onclick = () => abrirInstalar(b.dataset.so));
+  $('#btnCerrarInst').onclick = cerrarInstalar;
+  const ya = $('#btnInstalarYa'); if (ya) ya.onclick = lanzarInstalar;
+  const cp = $('#btnCopiarEnlace'); if (cp) cp.onclick = async () => {
+    const url = location.origin + location.pathname;
+    try{ await navigator.clipboard.writeText(url); cp.textContent = '✓ Enlace copiado'; }catch(_){ prompt('Copia este enlace:', url); }
+  };
+}
+function cerrarInstalar(){ $('#capaInst').classList.add('oculto'); }
+async function lanzarInstalar(){
+  if (!avisoInstalar){ abrirInstalar(); return; }
+  avisoInstalar.prompt();
+  const r = await avisoInstalar.userChoice; avisoInstalar = null;
+  if (r.outcome === 'accepted'){ LS.set('instalada', true); cerrarInstalar(); }
+  mostrarOpcionesInstalar();
+}
+
+// Enseña u oculta la tarjeta y los botones de instalar
+function mostrarOpcionesInstalar(){
+  const yaEsta = instalada();
+  const pospuesto = Date.now() < LS.get('instalarMasTarde', 0);
+  $('#cajaInstalar').classList.toggle('oculto', yaEsta || pospuesto || LS.get('instalada', false));
+  $('#btnInstAcceso').classList.toggle('oculto', yaEsta);
+  $('#btnInstPerfil').classList.toggle('oculto', yaEsta);
+}
+$('#btnInstalar').onclick = () => avisoInstalar ? lanzarInstalar() : abrirInstalar();
+$('#btnNoInstalar').onclick = () => { LS.set('instalarMasTarde', Date.now() + 7 * 864e5); mostrarOpcionesInstalar(); };  // vuelve a salir en 7 días
+$('#btnInstAcceso').onclick = () => abrirInstalar();
+$('#btnInstPerfil').onclick = () => { cerrarPerfiles(); abrirInstalar(); };
+$('#capaInst').onclick = e => { if (e.target.id === 'capaInst') cerrarInstalar(); };
+mostrarOpcionesInstalar();
 
 /* ─── Arranque ─── */
 (function(){
