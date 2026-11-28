@@ -48,9 +48,11 @@
      100vh sí es la pantalla entera, así que el menú llega hasta el borde */
   @media (display-mode: standalone){
     html,body{height:100vh;overflow:hidden}
+    /* El fondo de la página en negro: iOS lo usa para la franja de la hora y así no sale un degradado gris */
+    html,body{background:#000}
     #vApp{bottom:auto;height:100vh}
   }
-  #scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-gutter:stable}
+  #scroll{background:var(--fondo);flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-gutter:stable}
   header{flex:none;z-index:10;background:var(--negro);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--oro)}
   header img{height:26px}
   header .esp{flex:1}
