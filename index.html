@@ -74,6 +74,11 @@
   .barra{height:8px;border-radius:99px;background:#efe9da;overflow:hidden;margin-top:8px}
   .barra i{display:block;height:100%;background:var(--oro);border-radius:99px;transition:width .3s}
 
+  /* Botones de sesión: el mismo día hay exaltación infantil, ordinario y exaltación adultos */
+  .sesiones{display:flex;gap:6px;margin-bottom:10px}
+  .sesiones button{flex:1;background:#f0ece2;color:var(--suave);font-weight:700;font-size:12.5px;border-radius:10px;padding:10px 4px}
+  .sesiones button.act{background:var(--negro);color:var(--oro)}
+
   /* ─── Listas ─── */
   .vistas{display:flex;background:#e8e4d9;border-radius:99px;padding:3px;margin:0 auto 14px;max-width:300px}
   .vistas button{flex:1;background:none;color:var(--suave);font-size:13px;font-weight:700;border-radius:99px;padding:9px 0}
@@ -159,9 +164,14 @@
     <section id="tEscanear" class="oculto">
       <div class="tarjeta">
         <div class="tit">Ensayo de hoy</div>
+        <div class="sesiones" id="sesiones">
+          <button data-s="Exaltación infantil">Exalt. infantil</button>
+          <button data-s="Ensayo">Ordinario</button>
+          <button data-s="Exaltación adultos">Exalt. adultos</button>
+        </div>
         <input id="ensayo" list="ensayosPrevios" autocomplete="off">
         <datalist id="ensayosPrevios"></datalist>
-        <p class="nota">Todos los móviles que validen deben usar el mismo nombre.</p>
+        <p class="nota">Elige la sesión. Todos los móviles que validen deben tener la misma.</p>
       </div>
 
       <div class="tarjeta" style="padding:12px">
@@ -10684,7 +10694,18 @@ document.addEventListener('click', ev => {
 });
 $('#btnFoto').onclick = () => { if (!ensayoActual()) return aviso('err','⚠','Pon nombre al ensayo','',''); pararCam(); $('#foto').value = ''; $('#foto').click(); };
 $('#foto').onchange = ev => leerFoto(ev.target.files[0]);
-$('#ensayo').onchange = $('#ensayo').oninput = () => { LS.set('ensayoActual', {nombre: ensayoActual(), dia: hoy()}); pintarListas(); };
+$('#ensayo').onchange = $('#ensayo').oninput = () => { LS.set('ensayoActual', {nombre: ensayoActual(), dia: hoy()}); pintarListas(); marcarSesion(); };
+// Marca el botón de la sesión que corresponde al nombre escrito
+function marcarSesion(){
+  const e = ensayoActual();
+  document.querySelectorAll('#sesiones button').forEach(b => b.classList.toggle('act', e === b.dataset.s + ' ' + hoy()));
+}
+// Al pulsar una sesión, el nombre del ensayo se pone solo (igual en todos los móviles)
+document.querySelectorAll('#sesiones button').forEach(b => b.onclick = () => {
+  $('#ensayo').value = b.dataset.s + ' ' + hoy();
+  $('#ensayo').oninput();
+  sincronizar(true);
+});
 $('#ensayo').onblur = () => sincronizar(true);
 window.addEventListener('online',  () => { fallos = 0; pintarEstado(); sincronizar(true); });
 window.addEventListener('offline', pintarEstado);
@@ -10694,7 +10715,7 @@ setInterval(() => { if (!document.hidden) sincronizar(true); }, 120000);   // ve
 /* ─────────── Arranque ─────────── */
 const guardado = LS.get('ensayoActual', null);
 $('#ensayo').value = (guardado && guardado.dia === hoy() && guardado.nombre) ? guardado.nombre : ('Ensayo ' + hoy());
-pintarEnsayos();
+pintarEnsayos(); marcarSesion();
 if (cfg){ modoApp(); pintarListas(); pintarEstado(); sincronizar(true); }
 else modoInicial();
 /* ─────────── Actualizaciones automáticas ─────────── */
