@@ -225,6 +225,20 @@
   #capaQR h3{font-size:30px;line-height:1.1}
   #capaQR p{font-size:13px;color:var(--suave);margin-top:8px;line-height:1.5;max-width:320px}
   #capaQR .boton{margin-top:22px;min-width:200px}
+
+  /* ─── Toques ─── */
+  .toque{background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden;margin-bottom:14px}
+  .toque .video{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer}
+  .toque .video img{width:100%;height:100%;object-fit:cover;display:block}
+  .toque .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .toque .play{position:absolute;inset:0;display:grid;place-items:center}
+  .toque .play span{width:62px;height:62px;border-radius:50%;background:rgba(0,0,0,.65);border:2px solid var(--oro);display:grid;place-items:center}
+  .toque .play svg{width:26px;height:26px;margin-left:4px;fill:var(--oro)}
+  .toque .pie{display:flex;align-items:center;gap:10px;padding:12px 16px}
+  .toque .pie .f{flex:1;min-width:0}
+  .toque h3{font-size:16px;font-weight:700}
+  .toque small{color:var(--suave);font-size:12.5px}
+  .toque a{font-size:12.5px;font-weight:700;color:var(--oro-osc);text-decoration:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -298,6 +312,10 @@
       </div>
     </section>
 
+    <section id="tToques" class="oculto">
+      <div id="toques"></div>
+    </section>
+
     <section id="tAvisos" class="oculto">
       <div id="avisos"></div>
     </section>
@@ -307,6 +325,7 @@
     <button data-t="tInicio" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
     <button data-t="tQR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h2M20 14v2"/></svg>Mi QR</button>
     <button data-t="tCalendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendario</button>
+    <button data-t="tToques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Toques</button>
     <button data-t="tAvisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Avisos<span class="punto oculto" id="puntoAvisos"></span></button>
   </nav>
 </div>
@@ -430,7 +449,7 @@ function pintar(){
   $('#btnPerfil').textContent = m.nombre.split(' ')[0] + ' ▾';
   $('#saludo').textContent = 'Hola, ' + m.nombre.split(' ')[0];
   $('#subSaludo').textContent = (m.instrumento ? m.instrumento + ' · ' : '') + 'Semana Santa 2027';
-  pintarInicio(); pintarCalendario(); pintarAvisos(); pintarEstado();
+  pintarInicio(); pintarCalendario(); pintarAvisos(); pintarToques(); pintarEstado();
 }
 
 function anillo(valor, minimo, titulo){
@@ -461,6 +480,30 @@ $('#btnQRGrande').onclick = () => {
   $('#capaQR').classList.remove('oculto');
 };
 $('#btnCerrarQR').onclick = () => $('#capaQR').classList.add('oculto');
+
+/* ─── Toques (vídeos de YouTube puestos en la hoja «Toques») ─── */
+// Saca el identificador del vídeo de cualquier tipo de enlace (watch?v=, youtu.be/, shorts/, embed/)
+const idYouTube = url => (String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+
+function pintarToques(){
+  const lista = (datos.toques || []).map(t => ({...t, id: idYouTube(t.enlace)})).filter(t => t.id);
+  $('#toques').innerHTML = lista.length ? lista.map(t => `
+    <div class="toque">
+      <div class="video" data-id="${t.id}">
+        <img src="https://i.ytimg.com/vi/${t.id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div class="play"><span><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></div>
+      </div>
+      <div class="pie"><div class="f"><h3>${esc(t.titulo)}</h3>${t.anio ? `<small>${esc(t.anio)}</small>` : ''}</div>
+        <a href="https://www.youtube.com/watch?v=${t.id}" target="_blank" rel="noopener">Abrir en YouTube ↗</a></div>
+    </div>`).join('')
+    : '<p class="vacio">Todavía no hay toques publicados.</p>';
+  // Al tocar la miniatura se cambia por el reproductor (así no se carga YouTube hasta que hace falta)
+  $('#toques').querySelectorAll('.video').forEach(v => v.onclick = () => {
+    if (v.querySelector('iframe')) return;
+    v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.id}?autoplay=1&playsinline=1&rel=0"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  });
+}
 
 function pintarInicio(){
   pintarQR();
@@ -586,11 +629,12 @@ function pintarAvisos(){
 /* ─── Pestañas ─── */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
-  ['tInicio','tQR','tCalendario','tAvisos'].forEach(id => $('#' + id).classList.toggle('oculto', id !== b.dataset.t));
+  ['tInicio','tQR','tCalendario','tToques','tAvisos'].forEach(id => $('#' + id).classList.toggle('oculto', id !== b.dataset.t));
   if (b.dataset.t === 'tAvisos' && datos){                         // al abrir avisos se marcan como vistos
     const ult = datos.avisos.map(x => x.fecha).sort().pop() || '';
     LS.set('avisosVistos_' + actual, ult); $('#puntoAvisos').classList.add('oculto');
   }
+  if (datos) pintarToques();                                      // así se para cualquier vídeo que estuviera sonando
   $('#scroll').scrollTop = 0;                                     // cada pestaña empieza arriba
 });
 $('#btnPasados').onclick = () => { verPasados = !verPasados; pintarCalendario(); };
