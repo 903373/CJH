@@ -23,7 +23,7 @@
   .hoja{display:grid;grid-template-columns:repeat(2, 88mm);grid-template-rows:repeat(5, 55mm);gap:0;justify-content:center;margin-bottom:10mm}
   .etq{text-align:center;font-size:12px;font-weight:700;color:var(--suave);margin:0 0 6px}
   /* Parte trasera: negra con el escudo en el centro */
-  .t.tras{display:flex;align-items:center;justify-content:center;background:#000;outline-color:#444}
+  .t.tras{display:flex;align-items:center;justify-content:center;background:#fff;outline:none}   /* blanca y sin líneas: si la impresora desplaza la 2ª cara no se nota */
   .t.tras::before{display:none}
   .t.tras img{height:26mm;width:auto}
   .t.vacia{visibility:hidden}
@@ -57,7 +57,7 @@
     <button class="sec" id="cargar">Cargar desde la hoja</button>
     <button class="sec" onclick="print()">🖨️ Imprimir</button>
   </div>
-  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="trasera" checked> Incluir la parte trasera (negra con el escudo) para imprimir a doble cara</label>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="trasera" checked> Incluir la parte trasera (blanca con el escudo) para imprimir a doble cara</label>
   <p style="margin-top:8px">Al imprimir: <b>doble cara · girar por el borde largo</b>, tamaño <b>100 % / tamaño real</b> (no «ajustar a la página»). Haz primero una hoja de prueba y mira al trasluz que coincidan.</p>
   <p id="msg"></p>
 </div>
