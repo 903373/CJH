@@ -210,6 +210,21 @@
   .pestanasSO{display:flex;gap:6px;margin-bottom:6px}
   .pestanasSO button{flex:1;background:#f0ece2;color:var(--suave);font-weight:700;font-size:13px;border-radius:10px;padding:9px 0}
   .pestanasSO button.act{background:var(--negro);color:var(--oro)}
+
+  /* ─── Mi código QR ─── */
+  .pestQR{text-align:center;padding:22px 18px 24px}
+  .pestQR .qr{width:min(100%,300px);aspect-ratio:1;margin:4px auto 14px}
+  .pestQR .qr svg{width:100%;height:100%;display:block}
+  .pestQR h3{font-size:28px;line-height:1.1}
+  .pestQR p{font-size:13px;color:var(--suave);margin:8px auto 18px;line-height:1.5;max-width:320px}
+  #capaQR{position:fixed;inset:0;z-index:40;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);text-align:center}
+  #capaQR img.esc{height:56px;border-radius:13px}
+  #capaQR .qr{width:min(78vw,52vh);aspect-ratio:1;margin:18px 0 14px}
+  #capaQR .qr svg{width:100%;height:100%;display:block}
+  #capaQR h3{font-size:30px;line-height:1.1}
+  #capaQR p{font-size:13px;color:var(--suave);margin-top:8px;line-height:1.5;max-width:320px}
+  #capaQR .boton{margin-top:22px;min-width:200px}
 </style>
 </head>
 <body>
@@ -273,6 +288,16 @@
       </div>
     </section>
 
+    <section id="tQR" class="oculto">
+      <div class="tarjeta pestQR">
+        <div class="tit">Mi código QR</div>
+        <div class="qr" id="qrPest"></div>
+        <h3 class="serif" id="qrNombrePest"></h3>
+        <p>¿Te has dejado la tarjeta? Enseña este código a quien pase lista y te marcará igual.</p>
+        <button class="boton" id="btnQRGrande">Ver en pantalla completa</button>
+      </div>
+    </section>
+
     <section id="tAvisos" class="oculto">
       <div id="avisos"></div>
     </section>
@@ -280,6 +305,7 @@
 
   <nav>
     <button data-t="tInicio" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+    <button data-t="tQR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h2M20 14v2"/></svg>Mi QR</button>
     <button data-t="tCalendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendario</button>
     <button data-t="tAvisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Avisos<span class="punto oculto" id="puntoAvisos"></span></button>
   </nav>
@@ -300,6 +326,16 @@
 <!-- INSTRUCCIONES PARA INSTALAR -->
 <div id="capaInst" class="oculto"><div id="hojaInst"></div></div>
 
+<!-- MI CÓDIGO QR A PANTALLA COMPLETA (fondo blanco para que la cámara lo lea bien) -->
+<div id="capaQR" class="oculto">
+  <img class="esc" src="icon-192.png" alt="">
+  <div class="qr" id="qrGrande"></div>
+  <h3 class="serif" id="qrNombre"></h3>
+  <p>Enséñaselo a quien pase lista. Sube el brillo de la pantalla si no lo lee a la primera.</p>
+  <button class="boton" id="btnCerrarQR">Cerrar</button>
+</div>
+
+<script src="../vendor/qrcode.js"></script>
 <script>
 "use strict";
 /* ═══ CONFIGURACIÓN: pega aquí la URL del script (la misma que usa la app de validar, acaba en /exec) ═══ */
@@ -408,7 +444,26 @@ function anillo(valor, minimo, titulo){
     <b>${titulo}</b><span>${valor >= minimo ? 'Completado ✓' : `Faltan ${minimo - valor}`}</span></div>`;
 }
 
+// QR personal: el mismo que la tarjeta («CJH:» + ID), así la app de validar lo lee igual
+function svgQR(id){
+  const qr = qrcode(0, 'M'); qr.addData('CJH:' + id); qr.make();
+  return qr.createSvgTag({cellSize: 4, margin: 2, scalable: true});
+}
+function pintarQR(){
+  const m = datos.miembro;
+  if (!m || !m.id || typeof qrcode !== 'function') return;
+  $('#qrPest').innerHTML = svgQR(m.id);
+  $('#qrNombrePest').textContent = m.nombre;
+}
+$('#btnQRGrande').onclick = () => {
+  $('#qrGrande').innerHTML = svgQR(datos.miembro.id);
+  $('#qrNombre').textContent = datos.miembro.nombre;
+  $('#capaQR').classList.remove('oculto');
+};
+$('#btnCerrarQR').onclick = () => $('#capaQR').classList.add('oculto');
+
 function pintarInicio(){
+  pintarQR();
   const a = datos.asistencias, mn = datos.minimos;
   const ord = a.filter(x => x.tipo === 'ordinario').length, gen = a.filter(x => x.tipo === 'general').length;
   $('#anillos').innerHTML = anillo(ord, mn.ordinarios, 'Ordinarios') + anillo(gen, mn.generales, 'Generales');
@@ -531,7 +586,7 @@ function pintarAvisos(){
 /* ─── Pestañas ─── */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
-  ['tInicio','tCalendario','tAvisos'].forEach(id => $('#' + id).classList.toggle('oculto', id !== b.dataset.t));
+  ['tInicio','tQR','tCalendario','tAvisos'].forEach(id => $('#' + id).classList.toggle('oculto', id !== b.dataset.t));
   if (b.dataset.t === 'tAvisos' && datos){                         // al abrir avisos se marcan como vistos
     const ult = datos.avisos.map(x => x.fecha).sort().pop() || '';
     LS.set('avisosVistos_' + actual, ult); $('#puntoAvisos').classList.add('oculto');
