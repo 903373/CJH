@@ -249,6 +249,10 @@
   .toque h3{font-size:16px;font-weight:700}
   .toque small{color:var(--suave);font-size:12.5px}
   .toque a{font-size:12.5px;font-weight:700;color:var(--oro-osc);text-decoration:none;white-space:nowrap}
+
+  /* ─── Exportar al calendario del móvil ─── */
+  .anadirTodo{display:block;width:100%;margin:0 0 14px;padding:12px;border-radius:12px;font-size:14px}
+  .anadir{display:block;text-align:left;white-space:nowrap;margin-top:8px;background:none;color:var(--oro-osc);font-weight:700;font-size:12.5px;padding:0}
 </style>
 </head>
 <body>
@@ -305,6 +309,7 @@
 
     <section id="tCalendario" class="oculto">
       <div class="vistas"><button id="vMes" class="act">Mes</button><button id="vLista">Lista</button></div>
+      <button class="secundario anadirTodo" id="btnAnadirTodo">📅 Añadir todas las fechas al móvil</button>
       <div id="calMes"></div>
       <div id="calLista" class="oculto">
         <div class="interruptor"><button id="btnPasados">Ver también los pasados</button></div>
@@ -556,9 +561,55 @@ function tarjetaEvento(c, hoy, fui){
   return `<div class="evento ${pasado ? 'pasado' : ''}"><div class="dia-caja"><b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span></div>
     <div class="f"><h3>${esc(c.titulo || c.tipo)}</h3><p>${[c.hora, c.lugar].filter(Boolean).map(esc).join(' · ')}</p>
     ${c.notas ? `<div class="notas">${esc(c.notas)}</div>` : ''}
-    ${pasado && esEnsayo(cl) ? (fui.has(c.fecha + '|' + cl) ? '<span class="fui">✓ Fuiste</span>' : '<span class="noFui">No consta asistencia</span>') : ''}</div>
+    ${pasado && esEnsayo(cl) ? (fui.has(c.fecha + '|' + cl) ? '<span class="fui">✓ Fuiste</span>' : '<span class="noFui">No consta asistencia</span>') : ''}
+    ${pasado ? '' : `<button class="anadir" data-cal="${datos.calendario.indexOf(c)}">＋ Añadir al calendario</button>`}</div>
     <span class="tipo ${cl === 'ordinario' ? '' : cl}">${etiqueta}</span></div>`;
 }
+
+/* ─── Exportar al calendario del móvil (archivo .ics, lo entienden iPhone, Android y Outlook) ─── */
+// Saca inicio y fin de la hora escrita en la hoja («17:00 – 18:30», «17:00»…). Sin hora → día entero.
+function horasDe(texto){
+  const m = String(texto || '').match(/(\d{1,2})[:.](\d{2})(?:\s*[–-]\s*(\d{1,2})[:.](\d{2}))?/);
+  if (!m) return null;
+  const ini = +m[1] * 60 + +m[2], fin = m[3] ? +m[3] * 60 + +m[4] : ini + 90;   // sin hora de fin: hora y media
+  return {ini, fin};
+}
+const dosC = n => String(n).padStart(2, '0');
+const escICS = t => String(t || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+function eventoICS(c, i){
+  const dia = c.fecha.replace(/-/g, ''), h = horasDe(c.hora);
+  // Hora «flotante» (sin zona): el móvil la toma tal cual en su hora local
+  const cuando = h
+    ? [`DTSTART:${dia}T${dosC(h.ini / 60 | 0)}${dosC(h.ini % 60)}00`, `DTEND:${dia}T${dosC(h.fin / 60 | 0)}${dosC(h.fin % 60)}00`]
+    : [`DTSTART;VALUE=DATE:${dia}`];
+  return ['BEGIN:VEVENT', `UID:${dia}-${i}-${claseTipo(c.tipo)}@cjhumillacion.github.io`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, ...cuando,
+    `SUMMARY:${escICS('CJH · ' + (c.titulo && c.titulo !== 'Ensayo' ? c.titulo : c.tipo))}`,
+    c.lugar ? `LOCATION:${escICS(c.lugar)}` : '', c.notas ? `DESCRIPTION:${escICS(c.notas)}` : '',
+    'END:VEVENT'].filter(Boolean);
+}
+// Descarga el archivo: el iPhone muestra «Añadir todo» y Android lo abre con su app de Calendario
+function descargarICS(citas, nombre){
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CJH Humillacion//Seccion de Instrumentos//ES',
+    'CALSCALE:GREGORIAN', 'X-WR-CALNAME:CJH · Sección de Instrumentos',
+    ...citas.flatMap(c => eventoICS(c, datos.calendario.indexOf(c))), 'END:VCALENDAR'].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], {type: 'text/calendar;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre + '.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+$('#btnAnadirTodo').onclick = () => {
+  const futuras = datos.calendario.filter(c => c.fecha >= hoyISO());
+  if (!futuras.length) return alert('No hay fechas próximas.');
+  descargarICS(futuras, 'calendario-cjh');
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('.anadir[data-cal]');
+  if (!b) return;
+  const c = datos.calendario[+b.dataset.cal];
+  if (c) descargarICS([c], 'cjh-' + c.fecha);
+});
 
 function pintarCalendario(){
   $('#vMes').classList.toggle('act', vista === 'mes');
